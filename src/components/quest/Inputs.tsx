@@ -10,6 +10,7 @@ import { sfx } from "@/lib/sound";
 import { useGame } from "@/lib/store";
 import type { ActivityType, LearnKind, Priority, TopicId } from "@/lib/types";
 import { Icon } from "../Icon";
+import { KeepSync } from "../KeepSync";
 import { cx } from "../ui";
 
 const useDay = (date: ISODate) => useGame((s) => s.state.days[date]);
@@ -199,6 +200,7 @@ export function WorkInput({ date, showAll }: { date: ISODate; showAll?: boolean 
   const [title, setTitle] = useState("");
   const [pri, setPri] = useState<Priority>("medium");
   const [more, setMore] = useState(false);
+  const [keepOpen, setKeepOpen] = useState(false);
   const [winFor, setWinFor] = useState<string | null>(null);
   const [win, setWin] = useState("");
   const open = useMemo(() => tasks.filter((t) => !t.doneOn).sort((a, b) => PRI[a.priority].rank - PRI[b.priority].rank || a.createdOn.localeCompare(b.createdOn)), [tasks]);
@@ -214,6 +216,10 @@ export function WorkInput({ date, showAll }: { date: ISODate; showAll?: boolean 
         </select>
         <button className="btn btn-gold btn-icon" onClick={submit} disabled={!title.trim()} aria-label="Add task"><Icon name="plus" size={18} /></button>
       </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <button className="chip" onClick={() => { sfx("tap"); setKeepOpen(true); }}><Icon name="lightbulb" size={13} />Google Keep — import / send</button>
+      </div>
+      <KeepSync open={keepOpen} onClose={() => setKeepOpen(false)} />
       {open.length === 0 && done.length === 0 && <p className="text-xs text-fog">No tasks yet. Add what truly matters — then finish it. Quality over hours.</p>}
       <ul className="space-y-1.5">
         {shown.map((t) => (

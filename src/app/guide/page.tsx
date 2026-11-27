@@ -192,6 +192,7 @@ export default function Guide() {
             ["I logged something wrong.", "Open that quest and tap the bin next to the entry. Its XP is removed and recalculated automatically."],
             ["Can I lose XP?", "Only by deleting an entry or undoing something. Missing a day never subtracts XP."],
             ["My level went down after an edit.", "Levels are calculated from your entries. Remove XP-earning entries and the level follows. That's what keeps the game honest."],
+            ["Can I use my Google Keep notes?", "Yes, by copy & paste: on the Work quest tap \"Google Keep\" → paste your daily note and it becomes tasks (study lines can become learning quests). \"Send to Keep\" turns your plan or your done-list into a numbered note. Keep itself can't be linked automatically."],
             ["Phone and laptop show different progress.", "Data is stored per device. Export on one, then Import → Merge on the other (Settings → Backup)."],
             ["When should I press Start fresh?", "On Nov 14, Day 1, to clear practice data. Your settings, look and shop stay."],
           ].map(([q, a]) => <div key={q}><dt className="font-semibold text-parchment">{q}</dt><dd className="text-mist mt-0.5 leading-relaxed">{a}</dd></div>)}
