@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { journeyDay, JOURNEY_DAYS, diffDays, fmtFull } from "@/lib/dates";
 import { rankForLevel } from "@/lib/progression";
 import { useGame, type GameEvent } from "@/lib/store";
+import { decodeKeepHash, parseShare, type IncomingKeep } from "@/lib/keepLink";
 import { sfx } from "@/lib/sound";
 import { Icon } from "./Icon";
+import { KeepSync } from "./KeepSync";
 import { Modal, cx } from "./ui";
 
 const NAV = [
@@ -194,9 +196,29 @@ export function AppShell({ children }: { children: ReactNode }) {
   const today = useGame((s) => s.today);
   const pathname = norm(usePathname() || "/");
   const [more, setMore] = useState(false);
+  const [incoming, setIncoming] = useState<IncomingKeep | null>(null);
   const { theme, font, textScale } = state.settings;
 
   useEffect(() => { init(); }, [init]);
+  useEffect(() => {
+    // A note can arrive as #keep=… (Chrome extension) or ?title=…&text=… (Android share sheet). Read it once, clear it
+    // from the address bar, and stash it for this tab: if the page reloads (e.g. a new app version takes over) it isn't lost.
+    if (!hydrated) return;
+    const stash = (n: IncomingKeep | null) => { try { if (n) sessionStorage.setItem("p26-incoming", JSON.stringify(n)); else sessionStorage.removeItem("p26-incoming"); } catch { /* optional */ } };
+    const open = (n: IncomingKeep) => { stash(n); setIncoming(n); };
+    const check = () => {
+      const note = decodeKeepHash(location.hash);
+      if (note) { open(note); history.replaceState(null, "", location.pathname + location.search); }
+    };
+    const shared = parseShare(location.search);
+    if (shared) { open(shared); history.replaceState(null, "", location.pathname + location.hash); }
+    check();
+    if (!shared) {
+      try { const saved = sessionStorage.getItem("p26-incoming"); if (saved && !decodeKeepHash(location.hash)) setIncoming(JSON.parse(saved) as IncomingKeep); } catch { /* ignore */ }
+    }
+    window.addEventListener("hashchange", check); // also works if the app is already open when the link is followed
+    return () => window.removeEventListener("hashchange", check);
+  }, [hydrated]);
   useEffect(() => {
     const el = document.documentElement;
     el.dataset.theme = theme; el.dataset.font = font; el.dataset.scale = textScale;
@@ -296,6 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <MoreSheet open={more} onClose={() => setMore(false)} />
       <Toasts />
       {!onboarded && <Onboarding />}
+      {onboarded && incoming && <KeepSync open onClose={() => { setIncoming(null); try { sessionStorage.removeItem("p26-incoming"); } catch { /* optional */ } }} initialRaw={incoming.text} heading={`Shared note${incoming.title ? ` · ${incoming.title}` : ""}`} />}
     </div>
   );
 }

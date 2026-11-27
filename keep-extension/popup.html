@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: dark; }
+  body { width: 340px; margin: 0; padding: 14px; background: #0a0a10; color: #ece5d3; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .08em; color: #f6cb62; }
+  .sub { color: #8d8ca3; font-size: 12px; margin-bottom: 12px; }
+  .box { background: #151520; border: 1px solid #2a2a3b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  .ok { color: #5eeaa8; font-weight: 600; } .bad { color: #ff9f6b; font-weight: 600; }
+  ol { margin: 6px 0 0; padding-left: 20px; color: #c9c5d6; } li { margin: 2px 0; word-break: break-word; }
+  .muted { color: #8d8ca3; font-size: 12px; }
+  button, a.btn { display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 10px; border-radius: 10px; border: 0; font: 600 14px system-ui; cursor: pointer; text-decoration: none; margin-top: 8px; }
+  .go { background: linear-gradient(#ffe08a, #e3b04b); color: #1b1204; }
+  .alt { background: #22222f; color: #ece5d3; }
+</style>
+</head>
+<body>
+  <h1>PROJECT 26</h1>
+  <div class="sub">Import today's note from Google Keep</div>
+  <div id="out" class="box">Looking…</div>
+  <div id="actions"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

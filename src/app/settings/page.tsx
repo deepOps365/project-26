@@ -206,6 +206,15 @@ export default function Settings() {
         </div>
       </Fold>
 
+      <Fold id="share" icon="share" title="Share from Keep → this app" summary="Android share sheet · no setup" open={open.has("share")} onToggle={() => toggle("share")}>
+        <ol className="list-decimal pl-5 space-y-2 text-sm text-mist">
+          <li>Install this app first (Chrome menu ⋮ → <b className="text-parchment">Install app</b>).</li>
+          <li>In <b className="text-parchment">Google Keep</b> open today&apos;s note → <b className="text-parchment">⋮</b> → <b className="text-parchment">Send</b> → choose <b className="text-parchment">Project 26</b>.</li>
+          <li>The app opens with a preview of your tasks. Skip or change lines, then <b className="text-parchment">Add</b>.</li>
+        </ol>
+        <p className="text-xs text-fog mt-3">Works with any text you share, not just Keep. If &quot;Project 26&quot; isn&apos;t in your share list yet, Android may need a day to pick up the update — or open the app and use <b className="text-mist">Quests → Work → Google Keep → Paste from clipboard</b>.</p>
+      </Fold>
+
       <Fold id="rules" icon="target" title="Quest rules" summary={dirty ? "Unsaved changes" : "XP and daily targets"} open={open.has("rules")} onToggle={() => toggle("rules")}>
         <p className="text-xs text-fog mb-4 -mt-1">Changes apply <b className="text-mist">from today forward</b> — past days keep the rules they were played under, so your history is never re-scored.</p>
         <div className="grid sm:grid-cols-2 gap-x-4 gap-y-3">

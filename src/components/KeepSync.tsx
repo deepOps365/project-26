@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TOPICS } from "@/lib/content/skills";
 import { buildKeepText, parseNote } from "@/lib/keep";
 import { sfx } from "@/lib/sound";
@@ -11,7 +11,7 @@ import { Modal, Segmented, cx } from "./ui";
 
 type Row = { text: string; kind: "task" | "learn" | "skip"; topic: TopicId; dup: boolean };
 
-function ImportTab({ onDone }: { onDone: () => void }) {
+function ImportTab({ onDone, initialRaw }: { onDone: () => void; initialRaw?: string }) {
   const tasks = useGame((s) => s.state.tasks);
   const [raw, setRaw] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
@@ -24,6 +24,11 @@ function ImportTab({ onDone }: { onDone: () => void }) {
     setRows(parseNote(v).map((p) => { const dup = open.has(p.text.toLowerCase()); return { text: p.text, kind: dup ? "skip" : p.kind, topic: p.topic, dup }; }));
   };
   const patch = (i: number, p: Partial<Row>) => setRows((r) => r.map((x, k) => (k === i ? { ...x, ...p } : x)));
+  useEffect(() => { if (initialRaw) onPaste(initialRaw); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fromClipboard = async () => {
+    try { const t = await navigator.clipboard.readText(); if (t.trim()) onPaste(t); else setMsg("The clipboard is empty — copy your Keep note first."); }
+    catch { setMsg("Couldn't read the clipboard here — paste into the box below instead."); }
+  };
   const nTask = rows.filter((r) => r.kind === "task").length, nLearn = rows.filter((r) => r.kind === "learn").length;
 
   const add = () => {
@@ -42,6 +47,7 @@ function ImportTab({ onDone }: { onDone: () => void }) {
         <li>Select the text of the list and copy it (on a laptop click in the note, then Cmd/Ctrl+A, Cmd/Ctrl+C).</li>
         <li>Paste it below.</li>
       </ol>
+      <button className="btn btn-sm" onClick={fromClipboard}><Icon name="copy" size={14} />Paste from clipboard</button>
       <textarea className="input" rows={6} placeholder={"Paste your Keep note here…\n\nNov 27.\n1. First task\n2. Second task"} value={raw} onChange={(e) => onPaste(e.target.value)} aria-label="Pasted Keep note" />
       {rows.length > 0 && (
         <>
@@ -110,13 +116,13 @@ function SendTab() {
   );
 }
 
-export function KeepSync({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function KeepSync({ open, onClose, initialRaw, heading }: { open: boolean; onClose: () => void; initialRaw?: string; heading?: string }) {
   const [tab, setTab] = useState<"import" | "send">("import");
   return (
-    <Modal open={open} onClose={onClose} title="Google Keep" wide>
+    <Modal open={open} onClose={onClose} title={heading ?? "Google Keep"} wide>
       <div className="space-y-4">
         <Segmented value={tab} onChange={setTab} options={[{ value: "import", label: "Import from Keep" }, { value: "send", label: "Send to Keep" }]} />
-        {tab === "import" ? <ImportTab onDone={onClose} /> : <SendTab />}
+        {tab === "import" ? <ImportTab onDone={onClose} initialRaw={initialRaw} /> : <SendTab />}
         <p className="text-[11px] text-fog border-t border-white/5 pt-3">Why copy &amp; paste? Google Keep has no way for a web app like this to read or write your notes (its API is for Workspace admins only and can&apos;t edit notes). Everything here stays in your browser.</p>
       </div>
     </Modal>

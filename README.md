@@ -55,6 +55,7 @@ Your data lives in the browser's storage. Clearing site data, switching browsers
 - **Gold**: 1 earned XP = 1 gold. The shop is for optional treats; spending never lowers your level, and rest is never gated.
 - **Look & feel**: 6 colour themes, 6 font pairings and 3 text sizes (Settings → Look & feel), applied instantly with no flash on load.
 - **Reminders**: set your own times; send them to Google Calendar (daily until 13 Nov 2027) or any calendar via .ics. A "due now" card on the home screen nudges you and vanishes once the task is done. (A website can't reliably fire timed alerts while closed — calendar alerts can.)
+- **Google Keep**: import a dated Keep note into tasks (paste, one-tap clipboard, or the one-click Chrome extension in `keep-extension/`) and send your plan/done-list back as a numbered note.
 - Weekly quests, monthly challenges (scaled for the partial months at the start/end), 81 trophies (incl. 5 secret), a 7-region world map, evening + weekly reflections and a searchable journal.
 
 Levels: `XP to reach level L = 55 · (L−1)^1.8`. Simulated outcomes (see `npm run balance`): a rough year ≈ Warrior, average ≈ Elite, good ≈ Master, strong ≈ Grandmaster, near-perfect ≈ Legend.
